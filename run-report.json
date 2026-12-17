@@ -1,31 +1,31 @@
 {
-  "generatedAt": "2026-12-16T22:40:12.046Z",
+  "generatedAt": "2026-12-17T09:50:18.549Z",
   "repository": "dingdang66686/dsh-market-index",
-  "runId": "49922829395",
+  "runId": "50024364078",
   "runAttempt": "1",
-  "runUrl": "https://github.com/dingdang66686/dsh-market-index/actions/runs/49922829395",
+  "runUrl": "https://github.com/dingdang66686/dsh-market-index/actions/runs/50024364078",
   "triggeredBy": "schedule",
-  "commit": "110a3db",
+  "commit": "a966906",
   "runner": "Linux X64",
   "node": "v24.22.3",
   "catalog": {
     "url": "https://awesome-dsh-plugin.com/plugins.json",
     "updated": "2026-12-16",
-    "entries": 16009
+    "entries": 16018
   },
   "index": {
-    "bytes": 13494515,
-    "sha256": "fd9171e942903c648f10b7860bb1947e2c7ea47690e49f8f744367e60e8ee91c",
-    "plugins": 8355,
-    "versions": 35019,
+    "bytes": 13676839,
+    "sha256": "3c25b27eb02388c1aafaae5b5122e1de1d89a34e01493086bd91fd5a90693799",
+    "plugins": 8485,
+    "versions": 35524,
     "categories": 23,
     "labels": 11
   },
   "crawl": {
-    "npmCandidates": 8397,
+    "npmCandidates": 8527,
     "withoutPackument": 0,
     "notFoundOnNpm": 2,
     "noUsableVersion": 40,
-    "previousPlugins": 8357
+    "previousPlugins": 8355
   }
 }
