@@ -104,6 +104,32 @@ function l10n(en, zh) {
   return zh ? { en, zh, 'zh-hans': zh } : { en };
 }
 
+// Only borrow publisher metadata from the exact package and catalog repository.
+function projectMetadata(manifest, name, repositoryUrl) {
+  const repository = manifest.repository?.url ?? manifest.repository;
+  const normalize = (url) => url.replace(/^git\+/iu, '').replace(/\/$/u, '').replace(/\.git$/iu, '').toLowerCase();
+  if (manifest.name !== name || typeof repository !== 'string' || !repository || typeof repositoryUrl !== 'string'
+      || normalize(repository) !== normalize(repositoryUrl)) {
+    return { homepage: repositoryUrl, terms: [] };
+  }
+
+  let homepage = repositoryUrl;
+  const value = manifest.homepage;
+  if (typeof value === 'string' && value.length <= 2048 && /^https:\/\/[^\s\\]+$/iu.test(value) && URL.canParse(value)) {
+    const link = new URL(value);
+    if (!link.username && !link.password && !link.port && !link.search && !link.hash
+        && /\.[a-z]{2,}$/iu.test(link.hostname) && !/\.(?:local|internal|localhost)$/iu.test(link.hostname)) {
+      homepage = link.href;
+    }
+  }
+
+  const terms = Array.isArray(manifest.keywords)
+    ? manifest.keywords.slice(0, 24).filter(k => typeof k === 'string' && k.length <= 64)
+      .map(k => k.trim()).filter(Boolean)
+    : [];
+  return { homepage, terms };
+}
+
 const catalog = JSON.parse(await readFile(CATALOG_FILE, 'utf8'));
 const catalogVersion = new Map();
 for (const entry of catalog.plugins) {
@@ -179,6 +205,7 @@ for (const [name, entry] of catalogVersion.entries()) {
     continue;
   }
 
+  const { homepage, terms } = projectMetadata(manifests[versions[0].version], name, entry.url);
   const description = entry.description ?? {};
   const en = clean(description.en, MAX_DESCRIPTION) ?? clean(description.zh, MAX_DESCRIPTION);
   const zh = clean(description.zh, MAX_DESCRIPTION);
@@ -190,7 +217,7 @@ for (const [name, entry] of catalogVersion.entries()) {
   });
   const redlines = entry.capabilityRedLines ?? [];
   const capabilities = (entry.capabilities ?? []).filter((k) => typeof k === 'string');
-  const keywords = [...new Set([...capabilities, ...(redlines.length > 0 ? ['redline'] : [])])];
+  const keywords = [...new Set([...capabilities, ...(redlines.length > 0 ? ['redline'] : []), ...terms])];
   const sortKeys = {};
   if (typeof entry.stars === 'number' && Number.isFinite(entry.stars)) sortKeys.stars = entry.stars;
   if (typeof entry.downloads === 'number' && Number.isFinite(entry.downloads)) sortKeys.downloads = entry.downloads;
@@ -202,7 +229,7 @@ for (const [name, entry] of catalogVersion.entries()) {
       ...(en ? { description: l10n(en, zh) } : {}),
       icon: `https://github.com/${String(entry.owner).replace(/[^A-Za-z0-9-]/gu, '')}.png`,
       author: clean(entry.owner, 80),
-      homepage: entry.url,
+      homepage,
       repository: { url: entry.url },
       metadata: {
         ...(declaredCategories.has(entry.category) ? { category: entry.category } : {}),
